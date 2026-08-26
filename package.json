@@ -1,0 +1,41 @@
+{
+  "name": "sudskapraksa-mcpb",
+  "version": "1.0.0",
+  "description": "MCP bridge for Sudska Praksa — Semantic Search over Serbian Case Law",
+  "type": "module",
+  "author": {
+    "name": "Janoš Guljaš",
+    "email": "janos@resenje.org"
+  },
+  "license": "BSD-3-Clause",
+  "homepage": "https://github.com/sudskapraksa/mcpb#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sudskapraksa/mcpb.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sudskapraksa/mcpb/issues"
+  },
+  "keywords": [
+    "mcp",
+    "modelcontextprotocol",
+    "claude",
+    "legal",
+    "serbia",
+    "case-law",
+    "sudska-praksa"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node build.js --outfile=dist/server/index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

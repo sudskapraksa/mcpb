@@ -1,0 +1,23 @@
+{
+  "manifest_version": "0.4",
+  "name": "Sudska Praksa",
+  "version": "0.0.0-dev",
+  "icon": "assets/icon.png",
+  "description": "Semantic Search over Serbian Case Law",
+  "author": {
+    "name": "Sajberpank",
+    "email": "janos@resenje.org",
+    "url": "https://sajberpank.rs"
+  },
+  "license": "BSD-3-Clause",
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server/index.js"
+      ]
+    }
+  }
+}
