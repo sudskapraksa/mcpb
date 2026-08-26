@@ -1,0 +1,12 @@
+.git
+.github
+.gitignore
+.mcpbignore
+.DS_Store
+dist
+node_modules
+src
+Makefile
+*.orig
+*.bak
+*.log
