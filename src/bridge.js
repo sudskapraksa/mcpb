@@ -7,6 +7,45 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import { UnauthorizedError } from "@modelcontextprotocol/sdk/client/auth.js";
 import { debug } from "./config.js";
 
+export function extractClientInfo(msg) {
+  return msg?.params?.clientInfo ?? msg?.params?._meta?.["io.modelcontextprotocol/clientInfo"] ?? {};
+}
+
+export function createMCP2Fetch(baseFetch = fetch) {
+  return async (url, init = {}) => {
+    if (init.method?.toUpperCase() === "POST" && typeof init.body === "string") {
+      try {
+        const body = JSON.parse(init.body);
+        const protocolVersion = body?.params?._meta?.["io.modelcontextprotocol/protocolVersion"];
+        if (typeof protocolVersion === "string" && protocolVersion >= "2026-07-28") {
+          const headers = new Headers(init.headers);
+          headers.set("MCP-Protocol-Version", protocolVersion);
+          if (typeof body.method === "string") {
+            headers.set("Mcp-Method", body.method);
+            let name;
+            if (body.method === "tools/call" || body.method === "prompts/get") {
+              name = body.params?.name;
+            } else if (
+              body.method === "resources/read" ||
+              body.method === "resources/subscribe" ||
+              body.method === "resources/unsubscribe"
+            ) {
+              name = body.params?.uri;
+            }
+            if (typeof name === "string" && name !== "") {
+              headers.set("Mcp-Name", name);
+            }
+          }
+          return baseFetch(url, { ...init, headers });
+        }
+      } catch {
+        // Non-JSON body; forward unmodified.
+      }
+    }
+    return baseFetch(url, init);
+  };
+}
+
 // Resolves with { type: "code", code, respond } or { type: "tokens", tokens }
 export function waitForOAuthCallbackOrTokens(server, authProvider, timeoutMs = 120000) {
   return new Promise((resolve, reject) => {
@@ -188,6 +227,7 @@ export async function establishConnection(targetUrl, userAgent, initMsg, authPro
         await transport.close().catch(() => {});
         const nextHttp = new StreamableHTTPClientTransport(new URL(targetUrl), {
           authProvider,
+          fetch: createMCP2Fetch(),
           requestInit: { headers: { "User-Agent": userAgent } },
         });
         http = nextHttp;
@@ -205,6 +245,7 @@ export async function establishConnection(targetUrl, userAgent, initMsg, authPro
         await transport.close().catch(() => {});
         const retryHttp = new StreamableHTTPClientTransport(new URL(targetUrl), {
           authProvider,
+          fetch: createMCP2Fetch(),
           requestInit: { headers: { "User-Agent": userAgent } },
         });
         http = retryHttp;
@@ -218,6 +259,7 @@ export async function establishConnection(targetUrl, userAgent, initMsg, authPro
 
   const initialHttp = new StreamableHTTPClientTransport(new URL(targetUrl), {
     authProvider,
+    fetch: createMCP2Fetch(),
     requestInit: {
       headers: { "User-Agent": userAgent },
     },

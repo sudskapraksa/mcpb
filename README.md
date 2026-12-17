@@ -4,7 +4,7 @@
 
 **sudskapraksa-mcpb** is a bridge that lets any [MCP](https://modelcontextprotocol.io/) client use the [Sudska Praksa](https://sudskapraksa.rs) Semantic Search of Serbian Case Law documents.
 
-It connects to the Sudska Praksa MCP server at `https://mcp.sudskapraksa.rs` using the [Streamable HTTP transport](https://spec.modelcontextprotocol.io/specification/2025-03-26/basic/transports/#streamable-http) and exposes it locally over the MCP [stdio transport](https://spec.modelcontextprotocol.io/specification/basic/transports/#stdio).
+It connects to the Sudska Praksa MCP server at `https://mcp.sudskapraksa.rs` using the [Streamable HTTP transport](https://modelcontextprotocol.io/specification) (supporting both MCP 2.0 `2026-07-28` and legacy `2025-03-26`+) and exposes it locally over the MCP [stdio transport](https://modelcontextprotocol.io/specification).
 
 ## Requirements
 
@@ -21,7 +21,7 @@ Once installed, the **Sudska Praksa** tools appear automatically in every conver
 
 On first use, a browser window opens automatically asking you to sign in to your Sudska Praksa account and grant access. After you authorize, the tokens are saved locally and subsequent uses start without any interaction.
 
-To revoke access, visit your [Sudska Praksa account page](https://sudskapraksa.rs/account).
+To revoke access, visit your [Sudska Praksa account page](https://sudskapraksa.rs/nalog).
 
 ## How it works
 
