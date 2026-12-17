@@ -18,7 +18,7 @@ import { createServer } from "node:http";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 
 import { FileOAuthClientProvider } from "./oauth-provider.js";
-import { establishConnection } from "./bridge.js";
+import { establishConnection, extractClientInfo } from "./bridge.js";
 import { version, defaultURL, defaultClientID } from "./config.js";
 
 
@@ -28,17 +28,22 @@ async function main() {
 
   const stdio = new StdioServerTransport();
 
+  const earlyMessages = [];
   const initMsg = await new Promise((resolve, reject) => {
+    let resolved = false;
     stdio.onmessage = (msg) => {
-      if (msg.method === "initialize") {
+      if (!resolved && msg && typeof msg.method === "string") {
+        resolved = true;
         resolve(msg);
+      } else if (resolved) {
+        earlyMessages.push(msg);
       }
     };
     stdio.onerror = reject;
     stdio.start().catch(reject);
   });
 
-  const clientInfo = initMsg.params?.clientInfo ?? {};
+  const clientInfo = extractClientInfo(initMsg);
   const clientName = clientInfo.name ?? "unknown";
   const clientVersion = clientInfo.version ?? "unknown";
   const userAgent = `sudskapraksa-mcpb/${version} (${clientName}/${clientVersion})`;
@@ -177,6 +182,10 @@ async function main() {
 
   try {
     http = await establishConnection(targetUrl, userAgent, initMsg, authProvider, clientId, callbackServer, stdio);
+    while (earlyMessages.length > 0) {
+      const msg = earlyMessages.shift();
+      http.send(msg).catch((err) => console.error("[Bridge] stdio→http:", err));
+    }
   } catch (err) {
     console.error("[Bridge] Fatal:", err);
     callbackServer.close().catch(() => {});
